@@ -1,0 +1,5 @@
+node_modules/
+sortie/
+projets/*/audio/
+*.mp4
+.DS_Store

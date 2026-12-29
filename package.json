@@ -1,0 +1,20 @@
+{
+  "name": "istwa-3d",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Skill IA pour produire des vidéos TikTok verticales d'histoires d'horreur en créole haïtien, animation 3D lisse stylisée (Three.js, rendu déterministe sans GPU).",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "valider": "node studio/scripts/valider.mjs",
+    "rendre": "node studio/scripts/rendre.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.49.0",
+    "three": "^0.170.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

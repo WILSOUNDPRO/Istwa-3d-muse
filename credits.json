@@ -1,0 +1,14 @@
+{
+  "projet": "istwa-3d",
+  "licence": "MIT",
+  "dependances": [
+    { "nom": "three", "role": "moteur 3D WebGL", "licence": "MIT", "source": "https://github.com/mrdoob/three.js" },
+    { "nom": "playwright-core", "role": "pilotage Chromium headless pour le rendu image par image", "licence": "Apache-2.0", "source": "https://github.com/microsoft/playwright" },
+    { "nom": "ffmpeg", "role": "assemblage vidéo et audio (outil système, non redistribué)", "licence": "LGPL-2.1+ / GPL selon build", "source": "https://ffmpeg.org" }
+  ],
+  "assets": [
+    { "nom": "personnages et décors", "role": "modélisés par code dans studio/moteur/", "licence": "MIT (ce projet)", "source": "original" },
+    { "nom": "drone d'ambiance", "role": "synthétisé par FFmpeg au rendu", "licence": "MIT (ce projet)", "source": "original" },
+    { "nom": "police des sous-titres", "role": "Noto Sans / DejaVu Sans du système au rendu (non redistribuée)", "licence": "SIL OFL 1.1 (Noto) / licence DejaVu", "source": "système local" }
+  ]
+}

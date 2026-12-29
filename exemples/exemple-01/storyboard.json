@@ -1,0 +1,38 @@
+{
+  "titre": "Kloch la sonnen twa fwa",
+  "langue": "ht",
+  "format": { "largeur": 1080, "hauteur": 1920, "fps": 24 },
+  "voix": { "note": "Exemple sans voix : drone d'ambiance synthétisé seulement. La vraie voix (humaine ou TTS créole) se pose à l'étape 3 du SKILL.md." },
+  "plans": [
+    {
+      "id": 1, "debut": 0, "fin": 2.2, "scene": "lari-lannwit",
+      "camera": { "type": "moyen" },
+      "options": { "personnage": { "peau": "#8a5a3b", "chemise": "#d9a441", "pantalon": "#3c4a63", "foulard": "#b83a5e" } },
+      "sous_titre": { "texte": "Nan vilaj nou an, klòch legliz la kase depi lontan.", "mot_cle": "kase" }
+    },
+    {
+      "id": 2, "debut": 2.2, "fin": 4.4, "scene": "pot-3h",
+      "camera": { "type": "moyen" },
+      "options": { "personnage": { "peau": "#8a5a3b", "chemise": "#d9a441", "pantalon": "#3c4a63", "foulard": "#b83a5e" } },
+      "sous_titre": { "texte": "Men chak swa a twazè dimaten, li sonnen twa fwa.", "mot_cle": "twazè" }
+    },
+    {
+      "id": 3, "debut": 4.4, "fin": 6.6, "scene": "enterye-lanp",
+      "camera": { "type": "moyen" },
+      "options": { "silhouette": true, "personnage": { "peau": "#8a5a3b", "chemise": "#d9a441", "pantalon": "#3c4a63", "foulard": "#b83a5e" } },
+      "sous_titre": { "texte": "Grann te di m : pa janm konte twazyèm son an.", "mot_cle": "pa janm" }
+    },
+    {
+      "id": 4, "debut": 6.6, "fin": 8.8, "scene": "simitye",
+      "camera": { "type": "large" },
+      "options": { "silhouette": true, "personnage": { "peau": "#8a5a3b", "chemise": "#d9a441", "pantalon": "#3c4a63", "foulard": "#b83a5e" } },
+      "sous_titre": { "texte": "Yè swa, mwen konte l... epi yon lonbraj leve.", "mot_cle": "lonbraj" }
+    }
+  ],
+  "choix_final": {
+    "question": "Ou menm, kisa w t ap fè ?",
+    "option_1": "Kouri antre lakay san gade dèyè",
+    "option_2": "Rele lonbraj la pa non l",
+    "duree": 2.2
+  }
+}
