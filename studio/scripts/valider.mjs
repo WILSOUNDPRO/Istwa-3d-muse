@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-export const SCENES_CONNUES = ['lari-lannwit', 'pot-3h', 'enterye-lanp', 'simitye'];
+export const SCENES_CONNUES = ['lari-lannwit', 'pot-3h', 'enterye-lanp', 'simitye', 'galri-personaj'];
 export const CAMERAS_CONNUES = ['large', 'moyen', 'gros-plan'];
 
 export function validerStoryboard(sb) {

@@ -64,7 +64,7 @@ node studio/scripts/valider.mjs projets/<episode>/storyboard.json
 node studio/scripts/rendre.mjs projets/<episode>/storyboard.json --planche
 ```
 
-Regarde chaque image : personnage visible, sous-titre lisible et non coupé,
+Regarde chaque image : personnage visible (apparence : `references/personnages.md`), sous-titre lisible et non coupé,
 zone sûre TikTok respectée (rien d'important sous les 15 % du bas ni dans
 les boutons de droite), ambiance sombre mais lisible. Montre la planche au
 créateur, corrige plan par plan (`--plan N` au rendu final).

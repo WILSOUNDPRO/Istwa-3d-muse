@@ -2,8 +2,9 @@
 
 Skill pour n'importe quelle IA (Claude Code, Codex, Muse…) qui produit des
 **vidéos TikTok verticales d'histoires d'horreur en créole haïtien**, en
-animation 3D lisse stylisée sombre : personnages doux aux grands yeux,
-villages la nuit, lampe à pétrole, silhouette aux yeux lumineux, sous-titres
+animation 3D semi-réaliste sombre : personnages originaux aux vrais visages
+(paupières, sourcils, mains), villages la nuit, lampe à pétrole, Sonè le
+Sonneur à cagoule de jute, sous-titres
 phrase par phrase avec mot-clé en rouge, et fin interactive « 1 oswa 2 ? ».
 
 Tout est original et modélisé par code : aucun asset de jeu vidéo, aucun
@@ -43,9 +44,11 @@ storyboard, le moteur rend. Schéma : `schemas/storyboard.schema.json`.
 | `pot-3h` | Porte en planches à cadenas, horloge à 3 h, lumière sous la porte |
 | `enterye-lanp` | Intérieur sombre, lampe à pétrole, radio, fenêtre |
 | `simitye` | Cimetière dans le brouillard, arbre mort, silhouette |
+| `galri-personaj` | Galerie de contrôle : Jodelin, Tant Fèlisyen et Sonè côte à côte (validation des personnages) |
 
-Options par plan : `silhouette` (booléen), `personnage` (couleurs peau /
-chemise / pantalon / foulard, yeux lumineux), caméra `large` / `moyen` /
+Options par plan : `silhouette` (booléen), `personnage` (type `jeune` /
+`nonm` / `grann`, couleurs, coiffure, châle, yeux lumineux — voir
+`references/personnages.md`), caméra `large` / `moyen` /
 `gros-plan` ou position libre.
 
 ## Voix

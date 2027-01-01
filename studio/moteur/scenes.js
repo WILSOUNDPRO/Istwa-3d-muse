@@ -415,7 +415,55 @@ function sceneSimitye(options = {}) {
   };
 }
 
+/* ---------------- Scène 5 : galerie des personnages (validation ✋) ---------------- */
+function sceneGalerie(options = {}) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0807);
+  scene.fog = new THREE.FogExp2(0x0a0807, 0.035);
+  const sol = new THREE.Mesh(new THREE.CircleGeometry(9, 48), mat(0x2a211b, { roughness: 1 }));
+  sol.rotation.x = -Math.PI / 2;
+  sol.receiveShadow = true;
+  scene.add(sol);
+  const mur = new THREE.Mesh(new THREE.PlaneGeometry(22, 9), mat(0x3b2f26, { roughness: 1 }));
+  mur.position.set(0, 4.5, -3.2);
+  mur.receiveShadow = true;
+  scene.add(mur);
+  scene.add(new THREE.HemisphereLight(0x5a6a8a, 0x1a120d, 0.9));
+  const cle = new THREE.SpotLight(0xffc98a, 90, 22, 0.75, 0.6, 1.4);
+  cle.position.set(-3.5, 5.5, 5.5);
+  cle.target.position.set(0, 1.5, 0);
+  cle.castShadow = true;
+  cle.shadow.mapSize.set(1024, 1024);
+  scene.add(cle, cle.target);
+  const contre = new THREE.DirectionalLight(0x7f9fd6, 1.6);
+  contre.position.set(4, 4, -6);
+  scene.add(contre);
+
+  const jodelin = creerPersonnage({ type: 'jeune', graine: 1, peau: 0x7b4d33, chemise: 0xc9923a, pantalon: 0x34435f, ...(options.jodelin ?? {}) });
+  jodelin.position.set(-1.3, 0, 0.2); jodelin.rotation.y = 0.35;
+  const grann = creerPersonnage({ type: 'grann', graine: 2, peau: 0x6a4028, chemise: 0x516b5a, pantalon: 0x4a3b52, foulard: 0xa83c4d, chale: 0x8a6a3a, ...(options.grann ?? {}) });
+  grann.position.set(0, 0, 0); grann.rotation.y = 0;
+  const sone = creerSilhouette({ echelle: 0.98 });
+  sone.position.set(1.45, 0, -0.6); sone.rotation.y = -0.4;
+  scene.add(jodelin, grann, sone);
+  return {
+    scene,
+    cameras: {
+      large: { position: [0, 2.0, 9.6], regarde: [0.1, 1.35, 0] },
+      moyen: { position: [-0.3, 1.9, 6.4], regarde: [0.0, 1.4, 0] },
+      'gros-plan': { position: [-0.9, 2.1, 3.3], regarde: [-1.5, 2.0, 0.2] },
+    },
+    animer(t) {
+      animerPersonnage(jodelin, t, { parle: t % 6 > 3 });
+      animerPersonnage(grann, t);
+      animerPersonnage(sone, t * 0.6);
+      sone.userData.tete.rotation.z = 0.2 + Math.sin(t * 0.8) * 0.05;
+    },
+  };
+}
+
 export const SCENES = {
+  'galri-personaj': sceneGalerie,
   'lari-lannwit': sceneLari,
   'pot-3h': scenePot,
   'enterye-lanp': sceneEnterye,

@@ -46,7 +46,8 @@ test('fichiers du skill présents', () => {
     'studio/moteur/personnages.js', 'studio/scripts/rendre.mjs',
     'studio/scripts/valider.mjs', 'references/histoires.md',
     'references/univers-ayiti.md', 'references/voix-et-droits.md',
-    'references/depannage.md']) {
+    'references/depannage.md', 'references/personnages.md',
+    'exemples/galri-personaj/storyboard.json']) {
     assert.ok(existsSync(join(racine, f)), f);
   }
 });
@@ -60,4 +61,18 @@ test('aucun nom de personnage tiers dans le projet', () => {
     const contenu = readFileSync(join(racine, f), 'utf8');
     assert.ok(!/anilis|kankan/i.test(contenu), `nom tiers trouvé dans ${f}`);
   }
+});
+
+test('la galerie de personnages est un storyboard valide et ses scènes existent', () => {
+  const galerie = JSON.parse(readFileSync(join(racine, 'exemples/galri-personaj/storyboard.json'), 'utf8'));
+  assert.deepEqual(validerStoryboard(galerie), []);
+  assert.ok(SCENES_CONNUES.includes('galri-personaj'));
+});
+
+test('les trois archétypes originaux sont exportés par le moteur', () => {
+  const perso = readFileSync(join(racine, 'studio/moteur/personnages.js'), 'utf8');
+  for (const nom of ['creerPersonnage', 'creerSilhouette', 'animerPersonnage']) {
+    assert.ok(new RegExp(`export function ${nom}\\b`).test(perso), nom);
+  }
+  for (const type of ["'jeune'", "'grann'"]) assert.ok(perso.includes(type), type);
 });
