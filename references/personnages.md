@@ -20,6 +20,11 @@ Dans un storyboard : `options.personnage` accepte
 `echelle`, `graine` (décale clignements et regards). `options.silhouette:
 true` ajoute Sonè.
 
+Animation (dans `animerPersonnage(perso, t, opts)`) : `emotion`
+(`neutre` | `inquiet` | `peur` | `sourire`), `parle` (bouche rythmée),
+`marche` (cadence en pas/s : jambes, bras, rebond). Clignements et regards
+sont automatiques et déterministes.
+
 Valider l'apparence ✋ : `node studio/scripts/rendre.mjs
 exemples/galri-personaj/storyboard.json --planche` puis regarder les images.
 

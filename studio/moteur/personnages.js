@@ -55,6 +55,32 @@ function texture(cle, fabrique) {
   return caches.get(cle);
 }
 
+/** Membre effilé (haut à y = 0, extrémité vers -y) : jonctions lisses avec les articulations. */
+function membre(rHaut, rBas, longueur, materiau) {
+  const geo = new THREE.CylinderGeometry(rHaut, rBas, longueur, 20, 1);
+  geo.translate(0, -longueur / 2, 0);
+  const m = new THREE.Mesh(geo, materiau);
+  m.castShadow = true;
+  return m;
+}
+
+/** Tissu uni à trame fine (chemise, pantalon) : casse l'aspect plastique. */
+function toile(couleur, { trame = 0.07, repetitions = 7 } = {}) {
+  const t = texture(`toile|${couleur}|${trame}`, (g) => {
+    g.fillStyle = new THREE.Color(couleur).getStyle(); g.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 128; i += 2) {
+      g.fillStyle = `rgba(0,0,0,${trame * (0.5 + ((i * 7) % 5) / 5)})`;
+      g.fillRect(i, 0, 1, 128);
+      g.fillStyle = `rgba(255,255,255,${trame * 0.5 * (0.4 + ((i * 11) % 7) / 7)})`;
+      g.fillRect(0, i, 128, 1);
+    }
+  });
+  const c = t.clone(); // répétition propre à chaque usage
+  c.needsUpdate = true;
+  c.repeat.set(repetitions, repetitions);
+  return c;
+}
+
 /** Tissu à carreaux (mouchwa tèt, châle). */
 function tissuCarreaux(c1, c2) {
   return texture(`carreaux|${c1}|${c2}`, (g) => {
@@ -208,6 +234,12 @@ function creerTete({ peau, cheveux, coiffure, foulard, vieux, yeuxLumineux, grai
   cavite.scale.y = 0.0001;
   const levreHaute = ell(0.0215, 0.0058, 0.0105, levreM, [0, -0.0585, 0.0865]);
   const levreBasse = ell(0.0185, 0.0068, 0.0105, levreM, [0, -0.0700, 0.0850]);
+  const coins = [];
+  for (const sg of [-1, 1]) {
+    const coin = ell(0.0055, 0.0050, 0.0055, levreM, [0.0205 * sg, -0.0645, 0.0835], { seg: [10, 8] });
+    tete.add(coin);
+    coins.push(coin);
+  }
   tete.add(cavite, levreHaute, levreBasse);
   const philtrum = ell(0.0042, 0.008, 0.004, peauM, [0, -0.0505, 0.0905]);
   tete.add(philtrum);
@@ -270,7 +302,7 @@ function creerTete({ peau, cheveux, coiffure, foulard, vieux, yeuxLumineux, grai
     tete.add(noeud);
   } // 'chauve' : rien
 
-  tete.userData = { yeux, paupieres, globes, sourcils, bouche: { levreBasse, cavite, levreHaute }, graine };
+  tete.userData = { yeux, paupieres, globes, sourcils, bouche: { levreBasse, cavite, levreHaute, coins }, graine };
   return tete;
 }
 
@@ -326,8 +358,8 @@ export function creerPersonnage(opts = {}) {
   racine.add(corps);
 
   const peauM = matPeau(peau);
-  const chemiseM = mat(chemise, { roughness: 0.92 });
-  const pantalonM = mat(pantalon, { roughness: 0.9 });
+  const chemiseM = mat(0xffffff, { roughness: 0.92, map: toile(chemise) });
+  const pantalonM = mat(0xffffff, { roughness: 0.9, map: toile(pantalon, { trame: 0.12, repetitions: 10 }) });
   const chaussureM = mat(0x1a1716, { roughness: 0.6 });
   const L = proportions.large;
 
@@ -336,19 +368,19 @@ export function creerPersonnage(opts = {}) {
   for (const s of [-1, 1]) {
     const hanche = new THREE.Group();
     hanche.position.set(0.085 * s * L, 0.93, 0);
-    const cuisse = capsule(0.084, 0.30, grann ? peauM : pantalonM);
-    cuisse.position.y = -0.22;
+    const matJambe = grann ? peauM : pantalonM;
+    const cuisse = membre(0.088, 0.062, 0.44, matJambe);
     const genou = new THREE.Group();
     genou.position.y = -0.44;
-    const tibia = capsule(0.058, 0.30, grann ? peauM : pantalonM);
-    tibia.position.y = -0.20;
+    const tibia = membre(0.062, 0.040, 0.40, matJambe);
     const cheville = new THREE.Group();
     cheville.position.y = -0.40;
     const pied = ell(0.052, 0.040, 0.118, chaussureM, [0, -0.040, 0.040], { ombre: true });
     const semelle = ell(0.054, 0.012, 0.122, mat(0x0d0c0b), [0, -0.074, 0.040]);
     cheville.add(pied, semelle);
-    genou.add(ell(0.062, 0.062, 0.062, grann ? peauM : pantalonM, [0, 0, 0], { seg: [14, 10] }), tibia, cheville);
-    hanche.add(cuisse, genou);
+    genou.add(ell(0.062, 0.062, 0.062, matJambe, [0, 0, 0], { seg: [14, 10] }), tibia, cheville);
+    cheville.add(ell(0.041, 0.041, 0.041, matJambe, [0, 0, 0], { seg: [12, 8] }));
+    hanche.add(ell(0.088, 0.088, 0.088, matJambe, [0, 0, 0], { seg: [14, 10] }), cuisse, genou);
     corps.add(hanche);
     jambes.push({ hanche, genou });
   }
@@ -361,7 +393,8 @@ export function creerPersonnage(opts = {}) {
     jupe.castShadow = true;
     corps.add(jupe);
   } else {
-    corps.add(ell(0.150 * L, 0.095, 0.098, pantalonM, [0, 0.92, 0], { ombre: true }));
+    // Bassin : couvert par la chemise et les sphères de hanche (pas de volume séparé)
+    corps.add(ell(0.120 * L, 0.070, 0.078, pantalonM, [0, 0.905, -0.004], { ombre: true }));
   }
 
   // Tronc
@@ -407,23 +440,28 @@ export function creerPersonnage(opts = {}) {
     const epaule = new THREE.Group();
     epaule.position.set(0.222 * s * L, 1.430, 0);
     const longue = manches === 'longues';
-    const haut = capsule(0.048, 0.20, longue ? chemiseM : peauM);
-    haut.position.y = -0.15;
+    const matBras = longue ? chemiseM : peauM;
+    const haut = membre(0.052, 0.040, 0.29, matBras);
     const coude = new THREE.Group();
     coude.position.y = -0.29;
-    const avantBras = capsule(0.039, 0.18, longue ? chemiseM : peauM);
-    avantBras.position.y = -0.135;
-    coude.add(ell(0.043, 0.043, 0.043, longue ? chemiseM : peauM, [0, 0, 0], { seg: [14, 10] }));
+    const avantBras = membre(0.040, 0.030, 0.275, matBras);
+    epaule.add(ell(0.052, 0.052, 0.052, matBras, [0, 0, 0], { seg: [14, 10] }));
+    coude.add(ell(0.040, 0.040, 0.040, matBras, [0, 0, 0], { seg: [14, 10] }));
     const poignet = new THREE.Group();
     poignet.position.y = -0.275;
+    poignet.add(ell(0.030, 0.030, 0.030, matBras, [0, 0, 0], { seg: [12, 8] }));
     const main = creerMain(peauM, s);
     main.scale.setScalar(1.25);
+    main.position.y = -0.012;
     poignet.add(main);
     coude.add(avantBras, poignet);
     if (!longue) { // manche courte : tissu sur le haut du bras seulement
-      const manche = capsule(0.055, 0.06, chemiseM);
-      manche.position.y = -0.085;
+      const manche = membre(0.060, 0.057, 0.115, chemiseM);
       epaule.add(manche);
+      const ourlet = new THREE.Mesh(new THREE.TorusGeometry(0.057, 0.006, 8, 24), chemiseM);
+      ourlet.rotation.x = Math.PI / 2;
+      ourlet.position.y = -0.115;
+      epaule.add(ourlet);
     }
     epaule.add(haut, coude);
     epaule.rotation.z = 0.10 * s;
@@ -576,55 +614,86 @@ export function creerSilhouette(opts = {}) {
 
 const lisse = (x) => x * x * (3 - 2 * x);
 
-/** Animation déterministe (fonction du temps, aucune horloge). */
-export function animerPersonnage(perso, t, { inquiet = false, parle = false } = {}) {
+/**
+ * Animation déterministe (fonction du temps, aucune horloge).
+ * opts: { inquiet, parle, emotion: 'neutre'|'inquiet'|'peur'|'sourire',
+ *         marche: cadence en pas/s (0 = à l'arrêt) }
+ */
+export function animerPersonnage(perso, t, { inquiet = false, parle = false, emotion = null, marche = 0 } = {}) {
   const u = perso.userData;
   const { tete, bras, coudes } = u;
+  const etat = emotion ?? (inquiet ? 'inquiet' : 'neutre');
+  const nerveux = etat === 'inquiet' || etat === 'peur';
   const graine = u.graine ?? 1;
   const respiration = Math.sin(t * 1.7 + graine) * 0.5 + 0.5;
-  perso.position.y = (u.solY ?? 0) + (u.antagoniste ? 0 : respiration * 0.006);
+  const phase = t * marche * Math.PI; // un pas = π
+  const rebond = marche ? Math.abs(Math.sin(phase)) * 0.025 : 0;
+  perso.position.y = (u.solY ?? 0) + (u.antagoniste ? 0 : respiration * 0.006 + rebond);
   if (u.tronc) {
     u.tronc.scale.set(1 + respiration * 0.012, 1 + respiration * 0.008, 1 + respiration * 0.02);
+    u.tronc.rotation.y = marche ? Math.sin(phase) * 0.08 : 0;
+  }
+
+  // Jambes : balancier hanche / flexion du genou
+  if (u.jambes) {
+    u.jambes.forEach(({ hanche, genou }, i) => {
+      const a = marche ? Math.sin(phase + (i ? Math.PI : 0)) : 0;
+      const b = marche ? Math.cos(phase + (i ? Math.PI : 0)) : 0;
+      hanche.rotation.x = -a * 0.42;
+      genou.rotation.x = marche ? Math.max(0, b) * 0.75 : 0;
+    });
   }
 
   // Regard de la tête : lent, plus nerveux si inquiet
-  tete.rotation.y = Math.sin(t * (inquiet ? 0.9 : 0.45) + graine) * (inquiet ? 0.36 : 0.15);
-  tete.rotation.x = Math.sin(t * 0.7 + 1.3 * graine) * (inquiet ? 0.07 : 0.035) + (u.grann ? 0.07 : 0);
+  tete.rotation.y = Math.sin(t * (nerveux ? 0.9 : 0.45) + graine) * (nerveux ? 0.36 : 0.15);
+  tete.rotation.x = Math.sin(t * 0.7 + 1.3 * graine) * (nerveux ? 0.07 : 0.035) + (u.grann ? 0.07 : 0);
   if (!u.antagoniste) tete.rotation.z = Math.sin(t * 0.6) * 0.035;
 
   if (bras.gauche) {
-    const s = Math.sin(t * 1.7);
-    bras.gauche.rotation.x = s * 0.05;
-    bras.droit.rotation.x = -s * 0.05;
+    const s = marche ? Math.sin(phase) * 0.55 : Math.sin(t * 1.7) * 0.05;
+    bras.gauche.rotation.x = s;
+    bras.droit.rotation.x = -s;
     if (coudes) {
-      coudes.gauche.rotation.x = -0.14 - (inquiet ? 0.05 : 0) - respiration * 0.02;
-      coudes.droit.rotation.x = -0.14 - (inquiet ? 0.05 : 0) - respiration * 0.02;
+      const pli = -0.14 - (nerveux ? 0.05 : 0) - respiration * 0.02;
+      coudes.gauche.rotation.x = pli - (marche ? Math.max(0, -s) * 0.6 : 0);
+      coudes.droit.rotation.x = pli - (marche ? Math.max(0, s) * 0.6 : 0);
     }
   }
   if (u.cloche) u.cloche.rotation.x = Math.sin(t * 1.35) * 0.12 + Math.sin(t * 3.1) * 0.02;
 
   if (u.paupieres) {
-    // Clignement (≈ toutes les 3 s), pseudo-aléatoire figé par la graine
+    // Clignement (≈ toutes les 3 s), décalage figé par la graine
     const cycle = 3.1 + (graine % 3) * 0.45;
-    const phase = ((t + graine * 0.7) % cycle) / cycle;
-    const fermeture = phase < 0.05 ? Math.sin((phase / 0.05) * Math.PI) : 0;
-    const ouverte = inquiet ? -0.42 : -0.18; // yeux écarquillés quand inquiet
+    const ph = ((t + graine * 0.7) % cycle) / cycle;
+    const fermeture = ph < 0.05 ? Math.sin((ph / 0.05) * Math.PI) : 0;
+    const ouverte = etat === 'peur' ? -0.62 : etat === 'inquiet' ? -0.42 : etat === 'sourire' ? -0.08 : -0.18;
     for (const p of u.paupieres) p.rotation.x = ouverte + fermeture * (1.25 - ouverte);
     // Petits mouvements du regard
-    const gx = Math.sin(t * 0.8 + graine) * 0.05 + (inquiet ? Math.sin(t * 2.3) * 0.03 : 0);
+    const gx = Math.sin(t * 0.8 + graine) * 0.05 + (nerveux ? Math.sin(t * 2.3) * 0.04 : 0);
     const gy = Math.sin(t * 0.55 + 2 * graine) * 0.02;
     for (const oeil of u.yeux) { oeil.rotation.y = gx; oeil.rotation.x = gy; }
-    // Sourcils : relevés et rapprochés quand inquiet
-    const levee = inquiet ? 0.008 : 0.0015 * Math.sin(t * 0.5);
+    // Sourcils : relevés et rapprochés quand inquiet / apeuré
+    const levee = etat === 'peur' ? 0.013 : etat === 'inquiet' ? 0.008 : 0.0015 * Math.sin(t * 0.5);
+    const inclinaison = etat === 'peur' ? 0.45 : etat === 'inquiet' ? 0.32 : etat === 'sourire' ? -0.05 : 0.04;
     u.sourcils.forEach((sourcil, i) => {
-      const s = i === 0 ? -1 : 1;
+      const sg = i === 0 ? -1 : 1;
       sourcil.position.y = 0.047 + levee;
-      sourcil.rotation.z = (inquiet ? 0.32 : 0.04) * s * -1;
+      sourcil.rotation.z = -inclinaison * sg;
     });
-    // Bouche : parole (ouverture rythmée) ou tension discrète
+    // Bouche : parole (ouverture rythmée), peur (bouche ouverte qui tremble), sourire
     const b = u.bouche;
-    const ouv = parle ? Math.abs(Math.sin(t * 9 + graine)) * Math.abs(Math.sin(t * 2.3)) : (inquiet ? 0.18 : 0);
+    let ouv = 0;
+    if (parle) ouv = Math.abs(Math.sin(t * 9 + graine)) * Math.abs(Math.sin(t * 2.3));
+    else if (etat === 'peur') ouv = 0.55 + Math.sin(t * 17) * 0.06;
+    else if (etat === 'inquiet') ouv = 0.18;
+    const sourire = etat === 'sourire' ? 1 : etat === 'peur' ? -0.3 : 0;
     b.levreBasse.position.y = -0.0700 - ouv * 0.011;
     b.cavite.scale.y = 0.0001 + ouv * 0.0085;
+    b.coins.forEach((coin, i) => {
+      const sg = i === 0 ? -1 : 1;
+      coin.position.y = -0.0645 + sourire * 0.0065 - ouv * 0.004;
+      coin.position.x = (0.0205 + sourire * 0.003 + ouv * 0.002) * sg;
+    });
+    b.levreHaute.scale.x = 0.0215 * (1 + sourire * 0.08);
   }
 }

@@ -454,8 +454,8 @@ function sceneGalerie(options = {}) {
       'gros-plan': { position: [-0.9, 2.1, 3.3], regarde: [-1.5, 2.0, 0.2] },
     },
     animer(t) {
-      animerPersonnage(jodelin, t, { parle: t % 6 > 3 });
-      animerPersonnage(grann, t);
+      animerPersonnage(jodelin, t, { parle: !options.emotion && t % 6 > 3, emotion: options.emotion ?? null, marche: options.marche ?? 0 });
+      animerPersonnage(grann, t, { emotion: options.emotion_grann ?? null });
       animerPersonnage(sone, t * 0.6);
       sone.userData.tete.rotation.z = 0.2 + Math.sin(t * 0.8) * 0.05;
     },

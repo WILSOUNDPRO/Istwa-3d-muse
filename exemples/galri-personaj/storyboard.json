@@ -108,6 +108,68 @@
         "texte": "Sonè ap sonnen klòch li.",
         "mot_cle": "klòch"
       }
+    },
+    {
+      "id": 5,
+      "debut": 8,
+      "fin": 10,
+      "scene": "galri-personaj",
+      "options": {
+        "emotion": "peur"
+      },
+      "camera": {
+        "position": [
+          -0.6,
+          2.0,
+          3.3
+        ],
+        "regarde": [
+          -1.3,
+          1.95,
+          0.2
+        ],
+        "derive": [
+          0,
+          0,
+          -0.2
+        ]
+      },
+      "sous_titre": {
+        "texte": "Jodelin tande klòch la.",
+        "mot_cle": "klòch"
+      }
+    },
+    {
+      "id": 6,
+      "debut": 10,
+      "fin": 12,
+      "scene": "galri-personaj",
+      "options": {
+        "marche": 1.6,
+        "emotion": "sourire",
+        "emotion_grann": "sourire"
+      },
+      "camera": {
+        "position": [
+          0,
+          1.9,
+          7.6
+        ],
+        "regarde": [
+          0,
+          1.4,
+          0
+        ],
+        "derive": [
+          0,
+          0,
+          -0.3
+        ]
+      },
+      "sous_titre": {
+        "texte": "Li mache kouri lakay li.",
+        "mot_cle": "kouri"
+      }
     }
   ]
 }
